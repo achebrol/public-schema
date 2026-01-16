@@ -1,0 +1,267 @@
+{
+  "$id": "https://www.github.com/AAInernal/ping-authentication/config-schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "default": {},
+  "title": "Ping Authentication",
+  "description": "Ping Authentication library configuration json schema.",
+  "examples": [
+    {
+      "authority": "https://idptest.aa.com",
+      "client_id": "lmo",
+      "base_href": "",
+      "post_logout_redirect_uri": "",
+      "scope": "",
+      "use_html5_routing": false,
+      "role_attribute": "role",
+      "automatic_silent_renew": true,
+      "idle_threshold": 3600,
+      "timeout_duration": 60,
+      "load_user_info": true,
+      "use_pf_login": "Y",
+      "unauthorized_route": "",
+      "access_token_claims": [],
+      "log_level": 0,
+      "environment": {
+        "GATEWAY_URL": "http://localhost:7071/graphql",
+        "TFP_GRAPH_URL": "https://graph.aa.com",
+        "FeatureFlags": {
+          "uri": "https://featureflags-api-np.aa.com/graphql",
+          "appName": "APC",
+          "envName": "stage",
+          "defaults": [
+            {
+              "name": "nps-enabled",
+              "enabled": false
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "required": ["authority", "client_id"],
+  "type": "object",
+  "properties": {
+    "authority": {
+      "$id": "#/properties/authority",
+      "default": "https://idp.aa.com",
+      "description": "Ping Federate Url",
+      "examples": [
+        "https://idptest.aa.com",
+        "https://idpstage.aa.com",
+        "https://idp.aa.com"
+      ],
+      "type": "string"
+    },
+    "client_id": {
+      "$id": "#/properties/client_id",
+      "default": "",
+      "description": "ClientId provided by Ping Federate",
+      "examples": ["lmo"],
+      "type": "string"
+    },
+    "base_href": {
+      "$id": "#/properties/base_href",
+      "default": "",
+      "description": "Base href if your application is hosted as a sub folder",
+      "examples": [""],
+      "type": "string"
+    },
+    "post_logout_redirect_uri": {
+      "$id": "#/properties/post_logout_redirect_uri",
+      "type": "string",
+      "description": "Url to redirect to after logout.",
+      "default": "",
+      "examples": [""]
+    },
+    "scope": {
+      "$id": "#/properties/scope",
+      "type": "string",
+      "description": "The scope being requested from the OIDC/OAuth2 provider",
+      "default": "openid",
+      "examples": [""]
+    },
+    "use_html5_routing": {
+      "$id": "#/properties/use_html5_routing",
+      "type": "boolean",
+      "description": "Use HTML5 Routing",
+      "default": false,
+      "examples": [false]
+    },
+    "authorization_exclusion_list": {
+      "$id": "#/properties/authorization_exclusion_list",
+      "type": "array",
+      "description": "Exclusion list for including authorization header in Http API Calls",
+      "default": [],
+      "examples": ["https://your-external-api-url.xyz.com"],
+      "items": {
+        "type": "string"
+      }
+    },
+    "role_attribute": {
+      "$id": "#/properties/role_attribute",
+      "type": "string",
+      "description": "Claim name to use for role.",
+      "default": "role",
+      "examples": ["role"]
+    },
+    "automatic_silent_renew": {
+      "$id": "#/properties/automatic_silent_renew",
+      "type": "boolean",
+      "description": "An explanation about the purpose of this instance.",
+      "default": true,
+      "examples": [true]
+    },
+    "use_pf_login": {
+      "$id": "#/properties/use_pf_login",
+      "type": "string",
+      "description": "Enable if Application is configured to use new PF Login.",
+      "default": "Y",
+      "examples": ["Y", "N"]
+    },
+    "idle_threshold": {
+      "$id": "#/properties/idle_threshold",
+      "type": "integer",
+      "description": "User idle threshold time in seconds",
+      "default": 840,
+      "examples": [840]
+    },
+    "timeout_duration": {
+      "$id": "#/properties/timeout_duration",
+      "type": "integer",
+      "description": "Display duration(in seconds) for the session timeout warning dialog before automatically signing out",
+      "default": 60,
+      "examples": [60]
+    },
+    "load_user_info": {
+      "$id": "#/properties/load_user_info",
+      "type": "boolean",
+      "description": "Flag to control if additional identity data is loaded from the user info endpoint in order to populate the user's profile",
+      "default": false,
+      "examples": [true]
+    },
+    "unauthorized_route": {
+      "$id": "#/properties/unauthorized_route",
+      "type": "string",
+      "description": "Route where the user will be redirected in case of insufficient permissions(roles)",
+      "default": "",
+      "examples": ["unauthorized"]
+    },
+    "access_token_claims": {
+      "$id": "#/properties/access_token_claims",
+      "type": "array",
+      "description": "List of claims your application is expecting in the access_token.Helps to verify the token claims across all environments",
+      "default": [],
+      "examples": [
+        { "name": "sub", "required": true, "description": "Subject" },
+        { "name": "iss", "required": true, "description": "Issuer" },
+        { "name": "aud", "required": true, "description": "Audience" },
+        { "name": "exp", "required": true, "description": "Expiration Time" },
+        { "name": "exp", "required": true, "description": "Expiration Time" },
+        { "name": "iat", "required": true, "description": "Issued At" },
+        { "name": "email", "required": true, "description": "Email" },
+        {
+          "name": "amrapplmo",
+          "required": false,
+          "description": "LMO Application Role in SAM"
+        }
+      ]
+    },
+    "log_level": {
+      "$id": "#/properties/log_level",
+      "type": "integer",
+      "description": "Log Level(0-4) 0: None, 1: Error, 2: Warn, 3: Info, 4: Debug",
+      "default": 0,
+      "examples": [0, 1, 2, 3, 4]
+    },
+    "environment": {
+      "$id": "#/properties/environment",
+      "default": {},
+      "description": "Application Environment Configuration as Key/Value Pair",
+      "examples": [
+        {
+          "GATEWAY_URL": "http://yourapiurl/graphql",
+          "TFP_GRAPH_URL": "https://graph.aa.com",
+          "FeatureFlags": {
+            "uri": "https://featureflags-api.aa.com/graphql",
+            "appName": "APC",
+            "envName": "stage",
+            "defaults": [
+              {
+                "name": "nps-enabled",
+                "enabled": false
+              }
+            ]
+          }
+        }
+      ],
+      "required": [],
+      "type": "object",
+      "properties": {
+        "FeatureFlags": {
+          "$id": "#/properties/environment/properties/FeatureFlags",
+          "type": "object",
+          "description": "Featureflags configuration information",
+          "default": {},
+          "examples": [
+            {
+              "uri": "https://featureflags-api-np.aa.com/graphql",
+              "appName": "APC",
+              "envName": "stage",
+              "defaults": [
+                {
+                  "name": "nps-enabled",
+                  "enabled": false
+                }
+              ]
+            }
+          ],
+          "required": ["uri", "appName", "envName", "defaults"],
+          "properties": {
+            "uri": {
+              "$id": "#/properties/environment/properties/FeatureFlags/properties/uri",
+              "default": "",
+              "description": "FeatureFlags Api Endpoint Url",
+              "examples": ["https://featureflags-api-np.aa.com/graphql"],
+              "type": "string"
+            },
+            "appName": {
+              "$id": "#/properties/environment/properties/FeatureFlags/properties/appName",
+              "type": "string",
+              "description": "Application Name",
+              "default": "",
+              "examples": ["APC"]
+            },
+            "envName": {
+              "$id": "#/properties/environment/properties/FeatureFlags/properties/envName",
+              "type": "string",
+              "description": "Application Environment",
+              "default": "",
+              "examples": ["stage"]
+            },
+            "defaults": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/feature_flag" }
+            }
+          }
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  "$defs": {
+    "feature_flag": {
+      "type": "object",
+      "required": ["name", "enabled"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Feature Flag Name"
+        },
+        "enabled": {
+          "type": "boolean",
+          "description": "Feature Flag Enabled"
+        }
+      }
+    }
+  }
+}

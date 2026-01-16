@@ -1,0 +1,228 @@
+$id: https://developer.aa.com/kpaas/conductor
+$schema: http://json-schema.org/draft/2020-12/schema
+description: Conductor is the Schema for the Long Running Jobs Triggered by events or CronJobs
+properties:
+  apiVersion:
+    description: Runway API version
+    type: string
+    const: runway.aa.com/v1alpha1
+  kind:
+    description: Object Kind
+    const: Conductor
+    type: string
+  metadata:
+    description: |-
+      Metadata information
+      More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
+    type: object
+    additionalProperties: false
+    properties:
+      name:
+        description: |-
+          Name must be unique within a namespace. Is required when creating resources, although some resources may allow a client to request the generation of an appropriate name automatically.
+          Cannot be updated.
+          More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
+        type: string
+      labels:
+        description: Labels are key/value pairs that can be attached to objects such as pods.
+        additionalProperties: false
+        properties:
+          runway.aa.com/aa-app-shortname:
+            description: |-
+              Archer Short name for the application, used for identification purposes.
+              This label is used to categorize and identify the application within the AA ecosystem.
+            type: string
+        type: object
+  spec:
+    description: JobSpec defines the desired state of Job
+    additionalProperties: false
+    properties:
+      containerName:
+        description: |-
+          The name of the container image to be used for this Job.
+          This should be in the format 'docker.aa.com/prod/<repository>/<image>'.
+        type: string
+      containerTag:
+        description: |-
+          The tag of the container image to be used for this Job.
+        type: string
+      secrets:
+        description: |-
+          An array of secrets that the WebApp can access.
+          This is used to define sensitive information that the WebApp needs to function, such as API keys or database credentials.
+        items:
+          type: string
+        type: array
+      secretProviders:
+        description: |-
+          Secret providers for the Job.
+          This defines how secrets will be managed and accessed by the Job.
+        items:
+          properties:
+            vault:
+              description: |-
+                Vault configuration for the Job.
+                This is used to access secrets stored in a vault service.
+              properties:
+                region:
+                  description: |-
+                    The region where the vault is hosted.
+                    This is typically the same region as the Job.
+                  enum:
+                    - eastus
+                    - westus
+                  type: string
+                secretEngineMount:
+                  description: |-
+                    The mount point for the secret engine in the vault.
+                    This is used to access specific secrets within the vault.
+                  type: string
+                secretPath:
+                  description: |-
+                    The path to the secret within the vault.
+                    This is used to access specific secrets stored in the vault.
+                  type: string
+                vaultNamespace:
+                  description: |-
+                    The namespace within the vault where the secrets are stored.
+                    This is used to organize and manage secrets within the vault.
+                  type: string
+              required:
+                - secretEngineMount
+                - secretPath
+                - vaultNamespace
+              type: object
+          required:
+            - vault
+          type: object
+        type: array
+      resources:
+        title: Resources Requirements
+        description: |-
+          Resource limits for the Job.
+          This defines the maximum resources that the Job can use, such as CPU and memory.
+        additionalProperties: false
+        properties:
+          cpu:
+            description: CPU allocation.
+            type: string
+          mem:
+            description: Memory allocation
+            type: string
+        type: object
+      env:
+        items:
+          properties:
+            key:
+              description: |-
+                The name of the environment variable.
+                This is used to configure the Job at runtime.
+              type: string
+            name:
+              description: |-
+                The name of the environment variable.
+                This is used to configure the Job at runtime.
+              type: string
+            value:
+              description: |-
+                The value of the environment variable.
+                This is used to configure the Job at runtime.
+              type: string
+            valueArray:
+              description: |-
+                An array of values for the environment variable.
+                This is used to configure the Job with multiple values for a single environment variable.
+              items:
+                type: string
+              type: array
+          type: object
+        type: array
+      reachableServices:
+        description: |-
+          A list of services that this Job can reach.
+          This is used to define the network connectivity and dependencies of the Job.
+        items:
+          type: string
+        type: array
+      disabledRegions:
+        description: |-
+          When a Conductor is deployed to a disabled region the operator will not create any jobs for any triggers for that conductor. This is meant to be a Disaster Recovery setting to fail over to another region.
+        items:
+          enum:
+            - eastus
+            - westus
+          type: string
+        type: array
+      trigger:
+        description: |-
+          The trigger for the Job.
+          This defines how and when the Job will be started, such as on a schedule or in response to an event.
+        oneOf:
+          - title: Cron Trigger
+            required:
+              - cron
+            properties:
+              cron:
+                description: |-
+                  A cron expression that defines the schedule for the Job.
+                  This is used to run the Job at specific times or intervals. The cron expression follows the standard cron format.
+                type: object
+                additionalProperties: false
+                properties:
+                  schedule:
+                    description: |-
+                      The cron schedule expression.
+                      This defines the times or intervals when the Job will be run.
+                    type: string
+          - title: Service Bus Trigger
+            required:
+              - serviceBus
+            properties:
+              serviceBus:
+                description: |-
+                  Service Bus trigger configuration for the Job.
+                  This is used to start the Job in response to messages on a Service Bus queue or topic.
+                type: object
+                additionalProperties: false
+                properties:
+                  queueName:
+                    description: |-
+                      Name of the queue
+                    type: string
+                  secretKey:
+                    description: |-
+                      Key for the secret
+                    type: string
+          - title: Blob Trigger
+            required:
+              - blob
+            properties:
+              blob:
+                description: |-
+                  Blob storage trigger configuration for the Job.
+                  This is used to start the Job in response to changes in a blob storage container.
+                type: object
+                additionalProperties: false
+                properties:
+                  storageAccount:
+                    description: |-
+                      Name of the storage account
+                    type: string
+                  containerName:
+                    description: |-
+                      Name of the blob storage container
+                    type: string
+                  secretKey:
+                    description: |-
+                      Storage Account Connection String
+                    type: string
+    required:
+      - containerName
+      - containerTag
+      - trigger
+    type: object
+  status:
+    description: JobStatus defines the observed state of Job
+    type: object
+    x-kubernetes-preserve-unknown-fields: true
+type: object

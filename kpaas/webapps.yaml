@@ -1,0 +1,418 @@
+$id: https://developer.aa.com/kpaas/webapp
+$schema: http://json-schema.org/draft/2020-12/schema
+description: WebApp is the Schema for the webapps API
+properties:
+  apiVersion:
+    description: Runway API version
+    type: string
+    const: runway.aa.com/v1alpha1
+  kind:
+    description: Object Kind
+    const: WebApp
+    type: string
+  metadata:
+    description: |-
+      Metadata information
+      More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
+    type: object
+    additionalProperties: false
+    properties:
+      name:
+        description: |-
+          Name must be unique within a namespace. Is required when creating resources, although some resources may allow a client to request the generation of an appropriate name automatically.
+          Cannot be updated.
+          More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
+        type: string
+      annotations:
+        properties:
+          enableCloudIngress:
+            description: |-
+              Enable Cloud Ingress for this WebApp.
+              If set to 'true', the WebApp will be accessible via a cloud ingress.
+            enum:
+              - 'true'
+              - 'false'
+            default: 'false'
+            type: string
+          backstageName:
+            description: |-
+              The name of the Backstage application this WebApp is associated with.
+              This is used for integration with Backstage.
+            type: string
+          ingressProxyBufferSize:
+            description: |-
+              sets the size of the buffer proxy_buffer_size used for reading the first part of the response received from the proxied server. increase if the post calls of your application returns too much data
+            type: string
+            default: 4k
+          largeClientHeaderBuffers:
+            description: |-
+              sets the client header buffer. used to increase the amount of space for the cookies
+            type: string
+            default: 4k
+        required:
+          - backstageName
+        type: object
+        additionalProperties: false
+      labels:
+        properties:
+          runway.aa.com/aa-app-shortname:
+            description: |-
+              Archer Short name for the application, used for identification purposes.
+              This label is used to categorize and identify the application within the AA ecosystem.
+            type: string
+          runway.aa.com/disablePssRestricted:
+            description: |-
+              Strictly limited for existing WebApps running on KPaaS which are non-compliant.
+            type: string
+        type: object
+        required:
+          - runway.aa.com/aa-app-shortname
+        additionalProperties: false
+  spec:
+    description: WebAppSpec defines the desired state of WebApp
+    properties:
+      automaticImageUpdate:
+        properties:
+          enabled:
+            description: |-
+              Enable automatic image updates for this WebApp.
+              If set to 'true', the WebApp will automatically update its container image based on the specified criteria.
+            type: boolean
+          releaseRepository:
+            description: |-
+              The repository from which the WebApp will pull the container image for automatic updates.
+              This should be in the format 'docker.aa.com/prod/<repository>'.
+            type: string
+          replaceString:
+            description: |-
+              The string to replace in the container image tag for automatic updates.
+              This is typically used to replace a placeholder with the actual build or release ID.
+            type: string
+          usePrereleasesOnly:
+            description: |-
+              If set to 'true', the WebApp will only use pre-release versions of the container image for automatic updates.
+              This is useful for testing purposes.
+            type: boolean
+        type: object
+        additionalProperties: false
+      autoscale:
+        description: |-
+          Autoscale configuration for the WebApp.
+          This defines how the WebApp will scale based on load and performance requirements.
+        properties:
+          maximum:
+            description: |-
+              The maximum number of replicas for the WebApp.
+              This is used to scale the WebApp based on load and performance requirements.
+            type: integer
+          minimum:
+            description: |-
+              The minimum number of replicas for the WebApp.
+              This ensures that there is always a baseline number of instances running.
+            type: integer
+          trigger:
+            description: |-
+              The trigger for autoscaling the WebApp.
+              This can include metrics such as CPU usage, memory usage, or custom metrics.
+            properties:
+              serviceBus:
+                properties:
+                  countThreshold:
+                    description: |-
+                      The threshold for the number of messages in the service bus queue that will trigger autoscaling.
+                      If the number of messages exceeds this threshold, the WebApp will scale up.
+                    type: integer
+                  queueName:
+                    description: |-
+                      The name of the service bus queue that will be monitored for autoscaling.
+                      The WebApp will scale based on the number of messages in this queue.
+                    type: string
+                  secretKey:
+                    description: |-
+                      The secret key used to access the service bus queue.
+                      This is typically stored in a secure location and referenced by the WebApp.
+                    type: string
+                required:
+                  - countThreshold
+                  - queueName
+                  - secretKey
+                type: object
+            type: object
+        required:
+          - maximum
+          - minimum
+        type: object
+        additionalProperties: false
+      containerName:
+        description: |-
+          The name of the container image to be used for this WebApp.
+          This should be in the format 'docker.aa.com/prod/<repository>/<image>'.
+        type: string
+      containerTag:
+        description: |-
+          The tag of the container image to be used for this WebApp.
+        type: string
+      env:
+        items:
+          properties:
+            key:
+              description: |-
+                The name of the environment variable.
+                This is used to configure the WebApp at runtime.
+              type: string
+            name:
+              description: |-
+                The name of the environment variable.
+                This is used to configure the WebApp at runtime.
+              type: string
+            value:
+              description: |-
+                The value of the environment variable.
+                This is used to configure the WebApp at runtime.
+              type: string
+            valueArray:
+              description: |-
+                An array of values for the environment variable.
+                This is used to configure the WebApp with multiple values for a single environment variable.
+              items:
+                type: string
+              type: array
+          type: object
+        type: array
+      healthCheck:
+        properties:
+          enabled:
+            description: |-
+              Enable health checks for this WebApp.
+              If set to 'true', the WebApp will perform health checks to ensure it is running correctly.
+            type: boolean
+          endpoint:
+            description: |-
+              The endpoint for the health check.
+              This is typically a URL that the WebApp will respond to with a health status.
+            type: string
+          liveness:
+            description: |-
+              Liveness probe configuration for the WebApp.
+              This is used to determine if the WebApp is alive and functioning correctly.
+            properties:
+              initialDelaySeconds:
+                description: |-
+                  The initial delay in seconds before the liveness probe is initiated.
+                  This allows the WebApp to start up before health checks are performed.
+                type: integer
+            type: object
+          port:
+            description: |-
+              The port on which the health check will be performed.
+              This is typically the same port as the WebApp's main service port.
+            type: integer
+          readiness:
+            description: |-
+              Readiness probe configuration for the WebApp.
+              This is used to determine if the WebApp is ready to accept traffic.
+            properties:
+              initialDelaySeconds:
+                description: |-
+                  The initial delay in seconds before the readiness probe is initiated.
+                  This allows the WebApp to start up before health checks are performed.
+                type: integer
+            type: object
+        type: object
+        additionalProperties: false
+      ingress:
+        description: |-
+          Ingress configuration for the WebApp.
+          This defines how the WebApp will be accessible over the network.
+        properties:
+          loadBalancing:
+            description: |-
+              Load balancing configuration for the WebApp.
+              This defines how traffic will be distributed across multiple instances of the WebApp.
+            properties:
+              primaryLocation:
+                description: |-
+                  The primary location for the load balancer.
+                  This is typically the region where the WebApp is hosted.
+                enum:
+                  - eastus
+                  - westus
+                type: string
+              type:
+                description: |-
+                  The type of load balancing to be used for the WebApp.
+                  This can include options such as 'activePassive' or 'roundRobin'.
+                enum:
+                  - activePassive
+                  - roundRobin
+                type: string
+            required:
+              - primaryLocation
+              - type
+            type: object
+          type:
+            description: |-
+              The type of ingress for the WebApp.
+              This can include options such as 'public' or 'private'.
+            enum:
+              - public
+              - private
+            type: string
+        type: object
+        additionalProperties: false
+      port:
+        description: |-
+          The port on which the WebApp will listen for incoming traffic.
+          This is typically the main service port for the WebApp.
+        type: integer
+      portType:
+        description: |-
+          The type of port used by the WebApp.
+          This can include options such as 'http' or 'grpc'.
+        enum:
+          - http
+          - grpc
+        type: string
+      reachableServices:
+        description: |-
+          A list of services that this WebApp can reach.
+          This is used to define the network connectivity and dependencies of the WebApp.
+        items:
+          type: string
+        type: array
+      resourceLimits:
+        description: |-
+          Resource limits for the WebApp.
+          This defines the maximum resources that the WebApp can use, such as CPU and memory.
+        properties:
+          cpu:
+            description: |-
+              The maximum CPU resources that the WebApp can use.
+              This is typically specified in cores or millicores.
+            type: string
+          mem:
+            description: |-
+              The maximum memory resources that the WebApp can use.
+              This is typically specified in bytes or megabytes.
+            type: string
+        type: object
+        additionalProperties: false
+      secretProviders:
+        description: |-
+          Secret providers for the WebApp.
+          This defines how secrets will be managed and accessed by the WebApp.
+        items:
+          properties:
+            vault:
+              description: |-
+                Vault configuration for the WebApp.
+                This is used to access secrets stored in a vault service.
+              properties:
+                region:
+                  description: |-
+                    The region where the vault is hosted.
+                    This is typically the same region as the WebApp.
+                  enum:
+                    - eastus
+                    - westus
+                  type: string
+                secretEngineMount:
+                  description: |-
+                    The mount point for the secret engine in the vault.
+                    This is used to access specific secrets within the vault.
+                  type: string
+                secretPath:
+                  description: |-
+                    The path to the secret within the vault.
+                    This is used to access specific secrets stored in the vault.
+                  type: string
+                vaultNamespace:
+                  description: |-
+                    The namespace within the vault where the secrets are stored.
+                    This is used to organize and manage secrets within the vault.
+                  type: string
+              required:
+                - secretEngineMount
+                - secretPath
+                - vaultNamespace
+              type: object
+          required:
+            - vault
+          type: object
+        type: array
+      secrets:
+        description: |-
+          A list of secrets that the WebApp can access.
+          This is used to define sensitive information that the WebApp needs to function, such as API keys or database credentials.
+        type: string
+      secretsArr:
+        description: |-
+          An array of secrets that the WebApp can access.
+          This is used to define sensitive information that the WebApp needs to function, such as API keys or database credentials.
+        items:
+          type: string
+        type: array
+      sendNotification:
+        description: |-
+          Configuration for sending notifications from the WebApp.
+          This can include options for integrating with notification services such as Slack or email.
+        properties:
+          slack:
+            type: boolean
+        type: object
+      simulateDisasterRecoveryRegion:
+        description: |-
+          The region to simulate disaster recovery for the WebApp.
+          This is used to test the WebApp's resilience and recovery capabilities in case of a disaster.
+        enum:
+          - eastus
+          - westus
+        type: string
+      standardTrafficPermission:
+        description: |-
+          Standard traffic permissions for the WebApp.
+          This defines the network policies and access controls for the WebApp.
+        type: string
+      trafficPermissions:
+        description: |-
+          Traffic permissions for the WebApp.
+          This defines the network policies and access controls for the WebApp.
+        properties:
+          apiEnvironment:
+            description: |-
+              The environment for the API traffic permissions.
+              This can include options such as 'dev', 'test', 'stage', or 'prod'.
+            enum:
+              - dev
+              - test
+              - stage
+              - prod
+            type: string
+          excludes:
+            description: |-
+              A list of services that are excluded from the traffic permissions.
+              This is used to define exceptions to the traffic policies for the WebApp.
+            items:
+              type: string
+            type: array
+          type:
+            description: |-
+              The type of traffic permissions for the WebApp.
+              This can include options such as 'api' or 'web'.
+            enum:
+              - api
+            type: string
+        required:
+          - apiEnvironment
+          - type
+        type: object
+    required:
+      - containerName
+      - containerTag
+      - port
+    type: object
+  status:
+    description: WebAppStatus defines the observed state of WebApp
+    type: object
+    x-kubernetes-preserve-unknown-fields: true
+type: object
