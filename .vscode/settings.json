@@ -1,0 +1,9 @@
+{
+"yaml.schemas": {
+    "https://raw.githubusercontent.com/achebrol/public-schema/main/kpaas/webapps.yaml": ["**/*.webapp.yml"],
+    "https://raw.githubusercontent.com/achebrol/public-schema/main/kpaas/conductor.yaml": ["**/*.cronjob.yml"],
+    "https://json-schema.org/draft/2020-12/schema": [
+      "**/*.yaml"
+    ]
+  }
+}
