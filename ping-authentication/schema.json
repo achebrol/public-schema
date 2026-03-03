@@ -18,6 +18,7 @@
       "timeout_duration": 60,
       "load_user_info": true,
       "use_pf_login": "Y",
+      "storage_type":"session",
       "unauthorized_route": "",
       "access_token_claims": [],
       "log_level": 0,
@@ -107,9 +108,23 @@
     "automatic_silent_renew": {
       "$id": "#/properties/automatic_silent_renew",
       "type": "boolean",
-      "description": "An explanation about the purpose of this instance.",
+      "description": "Enable to support automatic silent renewal of tokens.",
       "default": true,
       "examples": [true]
+    },
+    "use_session_storage": {
+      "$id": "#/properties/use_session_storage",
+      "type": "boolean",
+      "description": "Use SessionStorage as userStore. By default it is sessionStorage, if set to false, localStorage will be used",
+      "default": true,
+      "examples": [true]
+    },
+    "storage_type": {
+      "$id": "#/properties/storage_type",
+      "type": "string",
+      "description": "Storage type to use for user store.",
+      "default": "session",
+      "examples": ["session", "local", "memory"]
     },
     "use_pf_login": {
       "$id": "#/properties/use_pf_login",
