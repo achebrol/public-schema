@@ -1,6 +1,6 @@
 # Public Schema Repository
 
-A centralized repository for public schemas, configurations, and API contracts used across TechOpsR infrastructure at American Airlines.
+A centralized repository for public schemas, configurations, and API contracts used across at American Airlines.
 
 ## Overview
 
@@ -112,4 +112,4 @@ For YAML schemas (like kpaas configurations):
 
 ## Support
 
-For questions about these schemas or to request changes, please contact the TechOpsR team.
+For questions about these schemas or to request changes, please contact the author.
